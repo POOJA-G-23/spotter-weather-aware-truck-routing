@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Compass,
   Route,
@@ -18,13 +18,28 @@ import CheckpointTable from "../components/CheckpointTable";
 import { analyzeRoutes } from "../services/api";
 import { createSixCategoryDemoAnalysis } from "../data/simulatedRiskDemo";
 
-export default function DashboardPage() {
+export default function DashboardPage({ telemetryRequestId = 0 }) {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [selectedRouteId, setSelectedRouteId] = useState(null);
   const [sliderHour, setSliderHour] = useState(0);
   const [focusedCheckpoint, setFocusedCheckpoint] = useState(null);
+  const [telemetryHighlighted, setTelemetryHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (!telemetryRequestId) return;
+    const target = document.getElementById("weather-telemetry");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof target.focus === "function") {
+        target.focus({ preventScroll: true });
+      }
+    }
+    setTelemetryHighlighted(true);
+    const timer = setTimeout(() => setTelemetryHighlighted(false), 1800);
+    return () => clearTimeout(timer);
+  }, [telemetryRequestId]);
 
   const handleAnalyze = async (payload) => {
     setLoading(true);
@@ -139,7 +154,13 @@ export default function DashboardPage() {
       )}
 
       {loading && (
-        <div className="spotter-panel p-10 text-center">
+        <div
+          id="weather-telemetry"
+          tabIndex={-1}
+          className={`spotter-panel p-10 text-center scroll-mt-24 focus:outline-none ${
+            telemetryHighlighted ? "ring-2 ring-sky-400" : ""
+          }`}
+        >
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 mb-3.5 animate-pulse">
             <Compass className="w-7 h-7" />
           </div>
@@ -147,13 +168,19 @@ export default function DashboardPage() {
             Generating Alternative Truck Routes &amp; Sampling Arrival-Time Weather...
           </h3>
           <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto">
-            Querying OpenRouteService HGV corridors, interpolating mile checkpoints, matching hourly forecasts to ETAs, and applying load-weight safety rules.
+            Evaluating driving corridors, interpolating mile checkpoints, matching hourly forecasts to ETAs, and applying load-weight safety rules.
           </p>
         </div>
       )}
 
       {!loading && !analysis && (
-        <section className="spotter-panel p-8 md:p-12 text-center">
+        <section
+          id="weather-telemetry"
+          tabIndex={-1}
+          className={`spotter-panel p-8 md:p-12 text-center scroll-mt-24 transition-shadow duration-300 focus:outline-none ${
+            telemetryHighlighted ? "ring-2 ring-sky-400 shadow-[0_0_0_4px_rgba(56,189,248,0.2)]" : ""
+          }`}
+        >
           <div className="max-w-xl mx-auto space-y-3.5">
             <div className="flex justify-center gap-3">
               <div className="p-3 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600">
@@ -173,6 +200,11 @@ export default function DashboardPage() {
               Enter your origin, destination, scheduled departure, cargo weight, and checkpoint interval above, then click{" "}
               <strong className="text-sky-700">Analyze Routes</strong>. Spotter generates up to 3 alternative corridors, evaluates arrival-time weather at every checkpoint, applies cargo-weight wind overrides, and recommends the safest dispatch route.
             </p>
+            {telemetryHighlighted && (
+              <p className="text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 inline-block">
+                Enter an origin and destination above and click Analyze Routes (or load the 6-Category Risk Demo) to view live weather &amp; HGV telemetry.
+              </p>
+            )}
           </div>
         </section>
       )}
@@ -206,6 +238,7 @@ export default function DashboardPage() {
             selectedRouteId={selectedRoute?.id}
             sliderHour={sliderHour}
             onSliderChange={setSliderHour}
+            highlighted={telemetryHighlighted}
           />
 
           <CheckpointTable

@@ -32,6 +32,13 @@ export default function RecommendationBanner({ recommendation, routes, routingMe
         ? "bg-sky-100 text-sky-700 border-sky-200"
         : "bg-amber-100 text-amber-700 border-amber-200";
 
+  const visibleWarnings = (routingMeta?.warnings || []).filter(
+    (w) =>
+      typeof w === "string" &&
+      !w.includes("ORS_API_KEY") &&
+      !w.includes("OpenRouteService API key")
+  );
+
   return (
     <section className="space-y-3">
       {allUnsafe && (
@@ -114,11 +121,11 @@ export default function RecommendationBanner({ recommendation, routes, routingMe
           )}
         </div>
 
-        {routingMeta?.warnings?.length > 0 && (
+        {visibleWarnings.length > 0 && (
           <div className="mt-4 pt-3 border-t border-sky-200/70 flex items-start gap-2 text-xs text-slate-600">
             <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-600" />
             <div className="space-y-0.5">
-              {routingMeta.warnings.map((w, idx) => (
+              {visibleWarnings.map((w, idx) => (
                 <p key={idx}>{w}</p>
               ))}
             </div>

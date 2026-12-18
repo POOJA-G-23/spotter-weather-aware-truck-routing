@@ -1,13 +1,27 @@
 import React, { useState } from "react";
 import { Truck, ShieldCheck, BookOpen, X, Radio } from "lucide-react";
 
-export default function Header() {
+export default function Header({ onTelemetryClick }) {
   const [showRulesModal, setShowRulesModal] = useState(false);
+
+  const handleTelemetryClick = () => {
+    if (typeof onTelemetryClick === "function") {
+      onTelemetryClick();
+      return;
+    }
+    const target = document.getElementById("weather-telemetry");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof target.focus === "function") {
+        target.focus({ preventScroll: true });
+      }
+    }
+  };
 
   return (
     <>
       <header className="bg-[#040d1d]/80 backdrop-blur-xl text-white border-b border-sky-300/15 sticky top-0 z-40 shadow-[0_8px_28px_-8px_rgba(3,11,26,0.45)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-950/60 ring-1 ring-white/25">
               <Truck className="w-5 h-5 text-white" />
@@ -28,11 +42,16 @@ export default function Header() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 text-[11px] font-semibold">
-              <Radio className="w-3 h-3 text-emerald-300 animate-pulse" />
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={handleTelemetryClick}
+              aria-label="Go to Live Weather and HGV Telemetry"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.98] border border-emerald-400/25 hover:border-emerald-300/45 text-emerald-200 text-[11px] font-semibold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300/60"
+            >
+              <Radio className="w-3 h-3 text-emerald-300 animate-pulse shrink-0" />
               Live Weather &amp; HGV Telemetry
-            </span>
+            </button>
             <button
               type="button"
               onClick={() => setShowRulesModal(true)}

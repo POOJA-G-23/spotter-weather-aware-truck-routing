@@ -28,6 +28,7 @@ export default function WeatherHeatmapPanel({
   selectedRouteId,
   sliderHour,
   onSliderChange,
+  highlighted = false,
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -79,7 +80,13 @@ export default function WeatherHeatmapPanel({
   const frameAvailable = Boolean(currentFrame?.forecast_available);
 
   return (
-    <section className="spotter-panel p-5 md:p-6 space-y-5">
+    <section
+      id="weather-telemetry"
+      tabIndex={-1}
+      className={`spotter-panel p-5 md:p-6 space-y-5 scroll-mt-24 transition-shadow duration-300 focus:outline-none ${
+        highlighted ? "ring-2 ring-sky-400 shadow-[0_0_0_4px_rgba(56,189,248,0.2)]" : ""
+      }`}
+    >
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-sky-100/80">
         <div className="flex items-start gap-3">
           <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 shrink-0">
